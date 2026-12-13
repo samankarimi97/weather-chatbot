@@ -1,105 +1,43 @@
 # AI Weather Assistant
 
-An academic Python application that turns natural-language weather questions into current conditions or a five-day forecast.
+[Open the Streamlit app](https://saman-karimi-chatbot-ai-use-case-iu.streamlit.app/) · [Read the Python code](app.py)
 
-The project uses spaCy named-entity recognition to identify a city in the user's question, requests weather data from OpenWeatherMap, and presents the result in a Streamlit interface.
+Try **“What’s the weather in Berlin?”** or just **“Berlin”**. Choose **Current weather** or **5-day forecast** in the app. The text tells the app where to look; the selector determines whether it requests current conditions or a forecast.
 
-## What It Demonstrates
+I built this for the AI Use Case course at IU International University of Applied Sciences. I wanted people to be able to type a question without having to enter a city in a specific format.
 
-- Natural-language location extraction with spaCy and `en_core_web_md`
-- Integration with the OpenWeatherMap API
-- Current-weather and five-day forecast views
-- A small interactive web interface built with Streamlit
-- Cached NLP model loading and weather responses
+## How it reads a question
 
-This project was developed for the AI Use Case course in the M.Sc. Artificial Intelligence program at IU International University of Applied Sciences.
+The app uses spaCy’s pretrained `en_core_web_md` model. It takes the first place tagged as a geopolitical entity (`GPE`). If the model doesn’t find one, the app tries the entire input as a place name when it’s three words or fewer. That helps with short entries, but it can also send a phrase that isn’t a city to OpenWeatherMap.
 
-## Technologies
+Streamlit loads the language model once and caches weather responses for ten minutes. For the forecast, the app takes the first available reading at 12:00 or 15:00 for each of up to five dates. Each card shows a snapshot, not a daily average or a high and low.
 
-- Python 3.11
-- Streamlit
-- spaCy
-- Requests
-- OpenWeatherMap API
+## Run locally
 
-## Run Locally
-
-### 1. Clone the repository
+Use Python 3.11 and an active OpenWeatherMap API key. The hosted app may take a moment to wake up after a period of inactivity.
 
 ```bash
 git clone https://github.com/samankarimi97/weather-chatbot.git
 cd weather-chatbot
-```
-
-### 2. Create and activate a virtual environment
-
-```bash
 python -m venv .venv
 ```
 
-On Windows:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-On macOS or Linux:
-
-```bash
-source .venv/bin/activate
-```
-
-### 3. Install dependencies
+Activate the environment with `.\.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` on macOS and Linux.
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure the API key
-
-Create `.streamlit/secrets.toml` and add an active OpenWeatherMap API key:
+Create `.streamlit/secrets.toml` in the project directory and add:
 
 ```toml
 openweather_key = "your_api_key"
 ```
 
-Do not commit this file or share the key publicly.
-
-### 5. Start the application
+Keep this file out of Git. Start the app with:
 
 ```bash
 streamlit run app.py
 ```
 
-Open the local URL shown by Streamlit, enter a question containing a city name, and choose current weather or the five-day forecast.
-
-Example questions:
-
-- `What is the weather in Berlin?`
-- `Show me the five-day forecast for Hamburg.`
-
-## Project Structure
-
-```text
-weather-chatbot/
-|-- app.py              # NLP, API integration, and Streamlit interface
-|-- requirements.txt    # Python dependencies and spaCy language model
-|-- runtime.txt         # Python version used by the hosted application
-`-- .devcontainer/      # Optional development-container configuration
-```
-
-## Limitations
-
-- City detection depends on spaCy recognizing a geographical entity; short or ambiguous input may not be detected.
-- Weather data and availability depend on the OpenWeatherMap API and a valid API key.
-- The five-day view samples the API's three-hour forecast data once per day; it is not a daily aggregation.
-- The application does not train or evaluate a custom machine-learning model.
-- Automated tests are not currently included.
-
-## Live Application
-
-The project has a [Streamlit Community Cloud deployment](https://saman-karimi-chatbot-ai-use-case-iu.streamlit.app/). Community Cloud may put inactive applications to sleep, so the page can require a manual wake-up before use.
-
-## Status
-
-Academic project maintained as a portfolio demonstration of applied NLP, API integration, and Python application development.
+There’s no automated test suite yet. To check the setup, try the same city in both modes. If a full question fails, try the city name alone to narrow down whether the problem is in location detection or the weather request.
